@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Agenda de Líderes 2027 · Modelo 3D</title>
+  <meta name="description" content="Celebración Cristiana — Visualización 3D interactiva de la Agenda de Líderes 2027 en tapa de cartón duro azul oscuro." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Agenda de Líderes 2027 · Un Faro de Dios (Modelo 3D)" />
+  <meta property="og:description" content="Explorá en 3D la edición en tapa dura azul oscuro de Celebración Cristiana: tapa, lomo, contratapa y las 66 páginas interiores." />
+  <meta name="theme-color" content="#0b1320" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@200;500;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 40%, #1e314e 0%, #0d1626 65%, #060a12 100%);
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    .top-header {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .title-pill {
+      background: rgba(11, 19, 34, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 9px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .title-pill h1 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f8fafc;
+    }
+
+    .title-pill p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .hint-pill {
+      background: rgba(11, 19, 34, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 640px) {
+      .hint-pill {
+        display: none;
+      }
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(680px, calc(100vw - 24px));
+      background: rgba(11, 19, 34, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sector-buttons {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 540px) {
+      .sector-buttons {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .sector-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .sector-btn:hover {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+
+    .sector-btn.active {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border-color: #93c5fd;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-counter {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    #status-msg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      background: rgba(11, 19, 34, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 13px;
+      color: #e2e8f0;
+      text-align: center;
+      max-width: 320px;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="status-msg">Cargando modelo 3D...</div>
+
+  <header class="top-header">
+    <div class="title-pill">
+      <h1>Agenda de Líderes 2027 · 3D</h1>
+      <p id="status-subtitle">Vista: Tapa Principal · Cartón duro azul oscuro</p>
+    </div>
+    <div class="hint-pill">Arrastrá para girar 360° · Pellizcá o usá rueda para zoom</div>
+  </header>
+
+  <nav class="bottom-bar" aria-label="Sectores de la agenda">
+    <div class="sector-buttons">
+      <button class="sector-btn active" data-sector="cover">Tapa</button>
+      <button class="sector-btn" data-sector="spine">Lomo</button>
+      <button class="sector-btn" data-sector="back">Contratapa</button>
+      <button class="sector-btn" data-sector="titlepage">Portadilla</button>
+      <button class="sector-btn" data-sector="bless">BLESS Mes</button>
+      <button class="sector-btn" data-sector="weekly">Semanas</button>
+    </div>
+
+    <div class="page-controls">
+      <button class="step-btn" id="btn-prev" disabled>◄</button>
+      <span class="page-counter" id="page-label">Tapa (0/66)</span>
+      <input type="range" id="page-slider" min="0" max="66" value="0" aria-label="Selector de página" />
+      <button class="step-btn" id="btn-next">►</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const statusMsg = document.getElementById('status-msg');
+      const THREE_CDNS = [
+        'https://unpkg.com/three@0.128.0/build/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+      ];
+
+      function loadThreeScript(index) {
+        if (typeof THREE !== 'undefined') {
+          startApp();
+          return;
+        }
+        if (index >= THREE_CDNS.length) {
+          statusMsg.textContent = 'No se pudo cargar el motor 3D. Verificá tu conexión a internet y recargá.';
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = THREE_CDNS[index];
+        s.onload = () => startApp();
+        s.onerror = () => loadThreeScript(index + 1);
+        document.head.appendChild(s);
+      }
+
+      loadThreeScript(0);
+
+      function startApp() {
+        statusMsg.style.display = 'none';
+
+        // =====================================================================
+        // 1. UTILIDADES Y ESTRUCTURA DE LAS 66 PÁGINAS DE LA AGENDA 2027
+        // =====================================================================
+        function pad2(n) { return String(n).padStart(2, '0'); }
+
+        function roundRect(ctx, x, y, w, h, r) {
+          const rad = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + rad, y);
+          ctx.lineTo(x + w - rad, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+          ctx.lineTo(x + w, y + h - rad);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+          ctx.lineTo(x + rad, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+          ctx.lineTo(x, y + rad);
+          ctx.quadraticCurveTo(x, y, x + rad, y);
+          ctx.closePath();
+        }
+
+        function drawWrapped(ctx, text, x, y, maxW, lineH) {
+          const words = text.split(' ');
+          let line = '';
+          let cy = y;
+          for (let i = 0; i < words.length; i++) {
+            const test = line + words[i] + ' ';
+            if (ctx.measureText(test).width > maxW && i > 0) {
+              ctx.fillText(line.trim(), x, cy);
+              line = words[i] + ' ';
+              cy += lineH;
+            } else {
+              line = test;
+            }
+          }
+          ctx.fillText(line.trim(), x, cy);
+          return cy + lineH;
+        }
+
+        const PAGES_DATA = [null, { num: 1, type: 'title', label: 'Portadilla · Instrucciones 2027' }];
+        const MONTHS = [
+          { name: 'Enero 2027', bless: 2, weeks: [
+            { w: 1, range: '01/01 al 03/01', custom: [['Viernes','01/01'],['Sábado','02/01']], sat: '02/01', sun: '03/01' },
+            { w: 2, range: '04/01 al 10/01', start: [4, 1] },
+            { w: 3, range: '11/01 al 17/01', start: [11, 1] },
+            { w: 4, range: '18/01 al 24/01', start: [18, 1] },
+            { w: 5, range: '25/01 al 31/01', start: [25, 1] }
+          ]},
+          { name: 'Febrero 2027', bless: 8, weeks: [
+            { w: 6, range: '01/02 al 07/02', start: [1, 2] },
+            { w: 7, range: '08/02 al 14/02', start: [8, 2] },
+            { w: 8, range: '15/02 al 21/02', start: [15, 2] },
+            { w: 9, range: '22/02 al 28/02', start: [22, 2] }
+          ]},
+          { name: 'Marzo 2027', bless: 13, weeks: [
+            { w: 10, range: '01/03 al 07/03', start: [1, 3] },
+            { w: 11, range: '08/03 al 14/03', start: [8, 3] },
+            { w: 12, range: '15/03 al 21/03', start: [15, 3] },
+            { w: 13, range: '22/03 al 28/03', start: [22, 3] }
+          ]},
+          { name: 'Abril 2027', bless: 18, weeks: [
+            { w: 14, range: '29/03 al 04/04', start: [29, 3] },
+            { w: 15, range: '05/04 al 11/04', start: [5, 4] },
+            { w: 16, range: '12/04 al 18/04', start: [12, 4] },
+            { w: 17, range: '19/04 al 25/04', start: [19, 4] }
+          ]},
+          { name: 'Mayo 2027', bless: 23, weeks: [
+            { w: 18, range: '26/04 al 02/05', start: [26, 4] },
+            { w: 19, range: '03/05 al 09/05', start: [3, 5] },
+            { w: 20, range: '10/05 al 16/05', start: [10, 5] },
+            { w: 21, range: '17/05 al 23/05', start: [17, 5] },
+            { w: 22, range: '24/05 al 30/05', start: [24, 5] }
+          ]},
+          { name: 'Junio 2027', bless: 29, weeks: [
+            { w: 23, range: '31/05 al 06/06', start: [31, 5] },
+            { w: 24, range: '07/06 al 13/06', start: [7, 6] },
+            { w: 25, range: '14/06 al 20/06', start: [14, 6] },
+            { w: 26, range: '21/06 al 27/06', start: [21, 6] }
+          ]},
+          { name: 'Julio 2027', bless: 34, weeks: [
+            { w: 27, range: '28/06 al 04/07', start: [28, 6] },
+            { w: 28, range: '05/07 al 11/07', start: [5, 7] },
+            { w: 29, range: '12/07 al 18/07', start: [12, 7] },
+            { w: 30, range: '19/07 al 25/07', start: [19, 7] }
+          ]},
+          { name: 'Agosto 2027', bless: 39, weeks: [
+            { w: 31, range: '26/07 al 01/08', start: [26, 7] },
+            { w: 32, range: '02/08 al 08/08', start: [2, 8] },
+            { w: 33, range: '09/08 al 15/08', start: [9, 8] },
+            { w: 34, range: '16/08 al 22/08', start: [16, 8] },
+            { w: 35, range: '23/08 al 29/08', start: [23, 8] }
+          ]},
+          { name: 'Septiembre 2027', bless: 45, weeks: [
+            { w: 36, range: '30/08 al 05/09', start: [30, 8] },
+            { w: 37, range: '06/09 al 12/09', start: [6, 9] },
+            { w: 38, range: '13/09 al 19/09', start: [13, 9] },
+            { w: 39, range: '20/09 al 26/09', start: [20, 9] }
+          ]},
+          { name: 'Octubre 2027', bless: 50, weeks: [
+            { w: 40, range: '27/09 al 03/10', start: [27, 9] },
+            { w: 41, range: '04/10 al 10/10', start: [4, 10] },
+            { w: 42, range: '11/10 al 17/10', start: [11, 10] },
+            { w: 43, range: '18/10 al 24/10', start: [18, 10] },
+            { w: 44, range: '25/10 al 31/10', start: [25, 10] }
+          ]},
+          { name: 'Noviembre 2027', bless: 56, weeks: [
+            { w: 45, range: '01/11 al 07/11', start: [1, 11] },
+            { w: 46, range: '08/11 al 14/11', start: [8, 11] },
+            { w: 47, range: '15/11 al 21/11', start: [15, 11] },
+            { w: 48, range: '22/11 al 28/11', start: [22, 11] }
+          ]},
+          { name: 'Diciembre 2027', bless: 61, weeks: [
+            { w: 49, range: '29/11 al 05/12', start: [29, 11] },
+            { w: 50, range: '06/12 al 12/12', start: [6, 12] },
+            { w: 51, range: '13/12 al 19/12', start: [13, 12] },
+            { w: 52, range: '20/12 al 26/12', start: [20, 12] },
+            { w: 53, range: '27/12 al 31/12', custom: [['Lunes','27/12'],['Martes','28/12'],['Miércoles','29/12'],['Jueves','30/12'],['Viernes','31/12']], sat: null, sun: null }
+          ]}
+        ];
+
+        function buildWeek(d, m) {
+          const names = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+          const base = new Date(2027, m - 1, d);
+          const days = [];
+          for (let i = 0; i < 6; i++) {
+            const dt = new Date(base);
+            dt.setDate(base.getDate() + i);
+            days.push([names[i], `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}`]);
+          }
+          const s1 = new Date(base); s1.setDate(base.getDate() + 5);
+          const s2 = new Date(base); s2.setDate(base.getDate() + 6);
+          return {
+            days,
+            sat: `${pad2(s1.getDate())}/${pad2(s1.getMonth() + 1)}`,
+            sun: `${pad2(s2.getDate())}/${pad2(s2.getMonth() + 1)}`
+          };
+        }
+
+        MONTHS.forEach(m => {
+          PAGES_DATA[m.bless] = { num: m.bless, type: 'bless', month: m.name, label: `BLESS · ${m.name}` };
+          m.weeks.forEach((wk, i) => {
+            const p = m.bless + 1 + i;
+            const info = wk.custom ? { days: wk.custom, sat: wk.sat, sun: wk.sun } : buildWeek(wk.start[0], wk.start[1]);
+            PAGES_DATA[p] = {
+              num: p,
+              type: 'week',
+              weekNum: pad2(wk.w),
+              range: wk.range,
+              days: info.days,
+              sat: info.sat,
+              sun: info.sun,
+              label: `Semana ${pad2(wk.w)} (${wk.range})`
+            };
+          });
+        });
+
+        // =====================================================================
+        // 2. TEXTURAS DE TAPA CARTÓN DURO AZUL OSCURO + LOGO OFICIAL
+        // =====================================================================
+        const NAVY = '#112238';
+        const NAVY_SPINE = '#0c192b';
+
+        function drawBoardTexture(ctx, w, h, hex) {
+          ctx.fillStyle = hex;
+          ctx.fillRect(0, 0, w, h);
+
+          const g = ctx.createRadialGradient(w * 0.45, h * 0.4, w * 0.08, w * 0.5, h * 0.5, w * 0.85);
+          g.addColorStop(0, 'rgba(255,255,255,0.08)');
+          g.addColorStop(1, 'rgba(0,0,0,0.32)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.032)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 6) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+          for (let y = 0; y < h; y += 6) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+        }
+
+        function drawOfficialLogo(ctx, centerX, topY, scale) {
+          ctx.save();
+          ctx.translate(centerX - 310 * scale, topY);
+          ctx.scale(scale, scale);
+
+          const cx = 86;
+          // Cúpula superior roja
+          ctx.fillStyle = '#C82333';
+          ctx.beginPath();
+          ctx.moveTo(cx, 6);
+          ctx.lineTo(cx + 6, 22);
+          ctx.quadraticCurveTo(cx + 26, 25, cx + 28, 34);
+          ctx.lineTo(cx - 28, 34);
+          ctx.quadraticCurveTo(cx - 26, 25, cx - 6, 22);
+          ctx.closePath();
+          ctx.fill();
+
+          // Haz de luz horizontal
+          ctx.fillStyle = '#E2E8F0';
+          ctx.beginPath();
+          ctx.moveTo(0, 38.5);
+          ctx.lineTo(cx, 36.2);
+          ctx.lineTo(172, 38.5);
+          ctx.lineTo(cx, 40.8);
+          ctx.closePath();
+          ctx.fill();
+
+          // Linterna y tramo superior rojo
+          ctx.fillStyle = '#C82333';
+          ctx.fillRect(cx - 17, 43, 34, 16);
+          ctx.beginPath();
+          ctx.moveTo(cx - 32, 61);
+          ctx.lineTo(cx + 32, 61);
+          ctx.quadraticCurveTo(cx + 33, 70, cx + 22, 74);
+          ctx.lineTo(cx + 25, 92);
+          ctx.quadraticCurveTo(cx - 6, 106, cx - 26, 134);
+          ctx.lineTo(cx - 22, 74);
+          ctx.quadraticCurveTo(cx - 33, 70, cx - 32, 61);
+          ctx.closePath();
+          ctx.fill();
+
+          // Franja central plateada
+          ctx.fillStyle = '#E2E8F0';
+          ctx.beginPath();
+          ctx.moveTo(cx + 27, 108);
+          ctx.quadraticCurveTo(cx - 4, 124, cx - 28, 156);
+          ctx.lineTo(cx - 31, 198);
+          ctx.quadraticCurveTo(cx - 2, 165, cx + 31, 149);
+          ctx.closePath();
+          ctx.fill();
+
+          // Franja inferior azul
+          ctx.fillStyle = '#2874A6';
+          ctx.beginPath();
+          ctx.moveTo(cx + 33, 167);
+          ctx.quadraticCurveTo(cx - 1, 184, cx - 33, 219);
+          ctx.quadraticCurveTo(cx - 37, 255, cx - 38, 286);
+          ctx.quadraticCurveTo(cx - 14, 255, cx + 18, 232);
+          ctx.quadraticCurveTo(cx + 42, 214, cx + 33, 167);
+          ctx.closePath();
+          ctx.fill();
+
+          // Tipografía oficial CELEBRACIÓN CRISTIANA (sin "Hernandarias")
+          const tx = 188;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = '#C82333';
+          ctx.font = '700 104px "Oswald", sans-serif';
+          ctx.fillText('CELEBRACIÓN', tx, 152);
+
+          ctx.save();
+          ctx.translate(tx, 254);
+          ctx.scale(1.13, 1.0);
+          ctx.fillStyle = '#3885BA';
+          ctx.font = '200 104px "Oswald", sans-serif';
+          ctx.fillText('CRISTIANA', 0, 0);
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        function buildFrontCoverTexture() {
+          const w = 1024, h = 1440;
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+
+          drawBoardTexture(ctx, w, h, NAVY);
+
+          const crease = ctx.createLinearGradient(38, 0, 70, 0);
+          crease.addColorStop(0, 'rgba(0,0,0,0)');
+          crease.addColorStop(0.5, 'rgba(0,0,0,0.45)');
+          crease.addColorStop(1, 'rgba(255,255,255,0.06)');
+          ctx.fillStyle = crease;
+          ctx.fillRect(38, 0, 32, h);
+
+          const cx = w * 0.52;
+          drawOfficialLogo(ctx, cx, 195, 0.88);
+
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 235, 545);
+          ctx.lineTo(cx + 235, 545);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 54px "Oswald", sans-serif';
+          ctx.fillText('AGENDA DE LÍDERES', cx, 650);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 72px "Oswald", sans-serif';
+          ctx.fillText('2027', cx, 735);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'italic 500 31px "Playfair Display", Georgia, serif';
+          ctx.fillText('Un Faro de Dios', cx, 795);
+
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.5)';
+          ctx.beginPath();
+          ctx.moveTo(cx - 155, 855);
+          ctx.lineTo(cx + 155, 855);
+          ctx.stroke();
+
+          return new THREE.CanvasTexture(c);
+        }
+
+        function buildSpineTexture() {
+          const w = 220, h = 1440;
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+
+          drawBoardTexture(ctx, w, h, NAVY_SPINE);
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.45)';
+          ctx.fillRect(28, 110, w - 56, 3);
+          ctx.fillRect(28, h - 113, w - 56, 3);
+
+          ctx.save();
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 34px "Oswald", sans-serif';
+          ctx.fillText('AGENDA DE LÍDERES  ·  2027', 0, 0);
+          ctx.restore();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 24px "Oswald", sans-serif';
+          ctx.fillText('2027', w / 2, h - 62);
+
+          return new THREE.CanvasTexture(c);
+        }
+
+        function buildBackCoverTexture() {
+          const w = 1024, h = 1440;
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+
+          drawBoardTexture(ctx, w, h, NAVY);
+          const cx = w * 0.48;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'italic 500 26px "Playfair Display", Georgia, serif';
+          ctx.fillText('«Un Faro de Dios»', cx, h - 175);
+
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.6)';
+          ctx.font = '500 19px "Oswald", sans-serif';
+          ctx.fillText('CELEBRACIÓN CRISTIANA  ·  2027', cx, h - 132);
+
+          return new THREE.CanvasTexture(c);
+        }
+
+        // =====================================================================
+        // 3. GENERADOR DE LAS 66 PÁGINAS INTERIORES
+        // =====================================================================
+        const pageCache = new Map();
+        let endpaperTex = null;
+
+        function getEndpaperTexture() {
+          if (endpaperTex) return endpaperTex;
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 720;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#152942';
+          ctx.fillRect(0, 0, c.width, c.height);
+          endpaperTex = new THREE.CanvasTexture(c);
+          return endpaperTex;
+        }
+
+        function getPageTexture(pageNum) {
+          if (pageNum < 1 || pageNum > 66) return getEndpaperTexture();
+          if (pageCache.has(pageNum)) return pageCache.get(pageNum);
+
+          const w = 850, h = 1220;
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+
+          ctx.fillStyle = '#fcfaf4';
+          ctx.fillRect(0, 0, w, h);
+
+          const isOdd = pageNum % 2 === 1;
+          const g = isOdd
+            ? ctx.createLinearGradient(0, 0, 48, 0)
+            : ctx.createLinearGradient(w - 48, 0, w, 0);
+          g.addColorStop(0, isOdd ? 'rgba(15,23,42,0.14)' : 'rgba(15,23,42,0)');
+          g.addColorStop(1, isOdd ? 'rgba(15,23,42,0)' : 'rgba(15,23,42,0.14)');
+          ctx.fillStyle = g;
+          ctx.fillRect(isOdd ? 0 : w - 48, 0, 48, h);
+
+          const mx = 56, cw = w - mx * 2;
+          const data = PAGES_DATA[pageNum];
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 13px "Inter", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('CELEBRACIÓN CRISTIANA / HERNANDARIAS', mx, 48);
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.moveTo(mx, 60); ctx.lineTo(w - mx, 60); ctx.stroke();
+
+          if (data.type === 'title') {
+            ctx.fillStyle = '#112238';
+            ctx.font = '700 48px "Oswald", sans-serif';
+            ctx.fillText('Agenda de líderes', mx, 145);
+
+            ctx.fillStyle = '#C82333';
+            ctx.font = '700 62px "Oswald", sans-serif';
+            ctx.fillText('2027', mx, 210);
+
+            ctx.fillStyle = '#2874A6';
+            ctx.font = 'italic 600 24px "Playfair Display", Georgia, serif';
+            ctx.fillText('Un Faro de Dios', mx, 250);
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.strokeStyle = '#94a3b8';
+            roundRect(ctx, mx, 295, cw, 148, 10);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '700 15px "Inter", sans-serif';
+            ctx.fillText('Nombre', mx + 20, 328);
+            ctx.beginPath(); ctx.moveTo(mx + 20, 358); ctx.lineTo(w - mx - 20, 358); ctx.stroke();
+            ctx.fillText('Grupo de Conexión', mx + 20, 394);
+            ctx.beginPath(); ctx.moveTo(mx + 20, 424); ctx.lineTo(w - mx - 20, 424); ctx.stroke();
+
+            let y = 505;
+            ctx.fillStyle = '#112238';
+            ctx.font = '700 24px "Oswald", sans-serif';
+            ctx.fillText('Cómo usar tu agenda', mx, y);
+            y += 38;
+
+            const rules = [
+              'Empezá cada mes con la hoja BLESS y elegí un paso concreto.',
+              'De lunes a sábado, anotá tu lectura bíblica, lo que aprendiste y cómo querés responder en oración o con una acción.',
+              'Registrá lo compartido en tu Grupo de Conexión y las prédicas de sábado y domingo. Anotá un próximo paso cuando corresponda.',
+              'Cada semana aparece una vez. Si abarca dos meses, queda junto a la apertura del mes en el que termina dentro de 2027.'
+            ];
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '400 17px "Inter", sans-serif';
+            rules.forEach((r, idx) => {
+              y = drawWrapped(ctx, `${idx + 1}. ${r}`, mx, y, cw, 24) + 14;
+            });
+
+          } else if (data.type === 'bless') {
+            ctx.fillStyle = '#2874A6';
+            ctx.font = '700 14px "Inter", sans-serif';
+            ctx.fillText('BLESS / APERTURA MENSUAL', mx, 96);
+
+            ctx.fillStyle = '#112238';
+            ctx.font = '700 42px "Oswald", sans-serif';
+            ctx.fillText(data.month, mx, 142);
+
+            const items = [
+              ['B', 'Empezá con oración', '¿Por quién voy a orar y qué voy a pedirle a Dios?', '#112238'],
+              ['L', 'Escuchá', '¿A quién quiero escuchar con atención? ¿Qué aprendí al hacerlo?', '#1d4ed8'],
+              ['E', 'Compartí una comida', '¿Con quién voy a compartir una comida, un café o una merienda?', '#0f766e'],
+              ['S', 'Serví', '¿Qué necesidad concreta puedo atender y cómo lo voy a hacer?', '#b45309'],
+              ['S', 'Compartí tu historia', '¿Con quién puedo compartir lo que Jesús ha hecho en mi vida?', '#be123c']
+            ];
+            let cy = 175;
+            items.forEach(([lettr, title, prompt, col]) => {
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#cbd5e1';
+              roundRect(ctx, mx, cy, cw, 156, 8);
+              ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = col;
+              roundRect(ctx, mx + 10, cy + 10, 48, 136, 6);
+              ctx.fill();
+
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '700 32px "Oswald", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(lettr, mx + 34, cy + 88);
+              ctx.textAlign = 'left';
+
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '700 17px "Inter", sans-serif';
+              ctx.fillText(title, mx + 72, cy + 34);
+
+              ctx.fillStyle = '#475569';
+              ctx.font = '400 13.5px "Inter", sans-serif';
+              ctx.fillText(prompt, mx + 72, cy + 56);
+
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.beginPath();
+              ctx.moveTo(mx + 72, cy + 92); ctx.lineTo(w - mx - 16, cy + 92);
+              ctx.moveTo(mx + 72, cy + 130); ctx.lineTo(w - mx - 16, cy + 130);
+              ctx.stroke();
+              cy += 170;
+            });
+
+          } else if (data.type === 'week') {
+            ctx.fillStyle = '#2874A6';
+            ctx.font = '700 14px "Inter", sans-serif';
+            ctx.fillText(`AGENDA SEMANAL / ${data.weekNum}`, mx, 94);
+
+            ctx.fillStyle = '#112238';
+            ctx.font = '700 32px "Oswald", sans-serif';
+            ctx.fillText(data.range, mx, 130);
+
+            let y = 152;
+            const rowH = data.days.length <= 2 ? 130 : 108;
+            data.days.forEach(([dayName, dateStr]) => {
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#cbd5e1';
+              roundRect(ctx, mx, y, cw, rowH - 6, 6);
+              ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = '#f1f5f9';
+              ctx.fillRect(mx + 2, y + 2, 136, rowH - 10);
+
+              ctx.fillStyle = '#112238';
+              ctx.font = '700 15px "Inter", sans-serif';
+              ctx.fillText(dayName, mx + 12, y + 28);
+
+              ctx.fillStyle = '#2874A6';
+              ctx.font = '700 15px "Oswald", sans-serif';
+              ctx.fillText(dateStr, mx + 12, y + 50);
+
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.beginPath();
+              ctx.moveTo(mx + 148, y + (rowH - 6) * 0.5);
+              ctx.lineTo(w - mx - 10, y + (rowH - 6) * 0.5);
+              ctx.stroke();
+
+              y += rowH;
+            });
+
+            const remH = (h - 70) - y;
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#94a3b8';
+            roundRect(ctx, mx, y + 4, cw, remH - 4, 8);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#112238';
+            ctx.font = '700 15px "Inter", sans-serif';
+            ctx.fillText(
+              data.sat ? `Grupo de Conexión · Prédicas (${data.sat} y ${data.sun})` : 'Grupo de Conexión · Cierre 2027',
+              mx + 14, y + 30
+            );
+          }
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.moveTo(mx, h - 56); ctx.lineTo(w - mx, h - 56); ctx.stroke();
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 12px "Inter", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('CELEBRACIÓN CRISTIANA / HERNANDARIAS', mx, h - 32);
+
+          ctx.fillStyle = '#112238';
+          ctx.font = '700 16px "Oswald", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(pad2(pageNum), w - mx, h - 30);
+
+          const tex = new THREE.CanvasTexture(c);
+          pageCache.set(pageNum, tex);
+          return tex;
+        }
+
+        function buildPaperEdgeTexture() {
+          const c = document.createElement('canvas');
+          c.width = 64; c.height = 128;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#f3eee2';
+          ctx.fillRect(0, 0, 64, 128);
+          for (let x = 0; x < 64; x += 2) {
+            ctx.fillStyle = x % 4 === 0 ? 'rgba(148,134,110,0.28)' : 'rgba(255,255,255,0.4)';
+            ctx.fillRect(x, 0, 1, 128);
+          }
+          return new THREE.CanvasTexture(c);
+        }
+
+        function buildSoftShadowTexture() {
+          const c = document.createElement('canvas');
+          c.width = 256; c.height = 256;
+          const ctx = c.getContext('2d');
+          const g = ctx.createRadialGradient(128, 128, 15, 128, 128, 120);
+          g.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 256, 256);
+          return new THREE.CanvasTexture(c);
+        }
+
+        // =====================================================================
+        // 4. ESCENA THREE.JS Y MODELO ARTICULADO DE LA AGENDA
+        // =====================================================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xe0f2fe, 0.92));
+
+        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+        keyLight.position.set(5, 8, 7);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.65);
+        rimLight.position.set(-6, 5, -5);
+        scene.add(rimLight);
+
+        const fillLight = new THREE.DirectionalLight(0xffffff, 0.45);
+        fillLight.position.set(0, -4, 6);
+        scene.add(fillLight);
+
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(6.5, 6.5),
+          new THREE.MeshBasicMaterial({ map: buildSoftShadowTexture(), transparent: true, depthWrite: false })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -2.42;
+        scene.add(shadowPlane);
+
+        const BOOK_W = 3.10;
+        const BOOK_H = 4.35;
+        const BOARD_T = 0.065;
+        const SPINE_W = 0.46;
+        const PAGE_W = 2.96;
+        const PAGE_H = 4.18;
+        const TOTAL_BLOCK_T = 0.32;
+
+        const bookRoot = new THREE.Group();
+        scene.add(bookRoot);
+
+        const frontBoardMat = new THREE.MeshStandardMaterial({ map: buildFrontCoverTexture(), roughness: 0.45, metalness: 0.18 });
+        const boardEdgeMat = new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.65 });
+        const endpaperMat = new THREE.MeshStandardMaterial({ map: getEndpaperTexture(), roughness: 0.72 });
+        const spineMat = new THREE.MeshStandardMaterial({ map: buildSpineTexture(), roughness: 0.48, metalness: 0.18 });
+        const backCoverMat = new THREE.MeshStandardMaterial({ map: buildBackCoverTexture(), roughness: 0.5, metalness: 0.15 });
+        const paperEdgeMat = new THREE.MeshStandardMaterial({ map: buildPaperEdgeTexture(), roughness: 0.85 });
+
+        // Lomo
+        const spinePivot = new THREE.Group();
+        spinePivot.position.set(-BOOK_W / 2, 0, 0);
+        bookRoot.add(spinePivot);
+
+        const spineMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(BOARD_T, BOOK_H, SPINE_W),
+          [endpaperMat, spineMat, boardEdgeMat, boardEdgeMat, boardEdgeMat, boardEdgeMat]
+        );
+        spineMesh.position.set(-BOARD_T / 2, 0, 0);
+        spinePivot.add(spineMesh);
+
+        // Contratapa
+        const backCoverPivot = new THREE.Group();
+        backCoverPivot.position.set(0, 0, -SPINE_W / 2 + BOARD_T / 2);
+        spinePivot.add(backCoverPivot);
+
+        const backBoardMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(BOOK_W, BOOK_H, BOARD_T),
+          [boardEdgeMat, boardEdgeMat, boardEdgeMat, boardEdgeMat, endpaperMat, backCoverMat]
+        );
+        backBoardMesh.position.set(BOOK_W / 2, 0, 0);
+        backCoverPivot.add(backBoardMesh);
+
+        // Tapa frontal
+        const frontCoverPivot = new THREE.Group();
+        frontCoverPivot.position.set(0, 0, SPINE_W / 2 - BOARD_T / 2);
+        spinePivot.add(frontCoverPivot);
+
+        const frontBoardMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(BOOK_W, BOOK_H, BOARD_T),
+          [boardEdgeMat, boardEdgeMat, boardEdgeMat, boardEdgeMat, frontBoardMat, endpaperMat]
+        );
+        frontBoardMesh.position.set(BOOK_W / 2, 0, 0);
+        frontCoverPivot.add(frontBoardMesh);
+
+        // Bloques de hojas derecho e izquierdo
+        const rightTopMat = new THREE.MeshStandardMaterial({ map: getPageTexture(1), roughness: 0.78 });
+        const rightBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(PAGE_W, PAGE_H, TOTAL_BLOCK_T),
+          [paperEdgeMat, paperEdgeMat, paperEdgeMat, paperEdgeMat, rightTopMat, paperEdgeMat]
+        );
+        rightBlock.position.set(0.04 + PAGE_W / 2, 0, BOARD_T / 2 + TOTAL_BLOCK_T / 2);
+        backCoverPivot.add(rightBlock);
+
+        const leftTopMat = new THREE.MeshStandardMaterial({ map: getEndpaperTexture(), roughness: 0.78 });
+        const leftBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(PAGE_W, PAGE_H, 0.02),
+          [paperEdgeMat, paperEdgeMat, paperEdgeMat, paperEdgeMat, paperEdgeMat, leftTopMat]
+        );
+        leftBlock.position.set(0.04 + PAGE_W / 2, 0, -BOARD_T / 2 - 0.01);
+        leftBlock.visible = false;
+        frontCoverPivot.add(leftBlock);
+
+        // Elástico y cinta señaladora
+        const elasticBand = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, BOOK_H + 0.03, SPINE_W + 0.025),
+          new THREE.MeshStandardMaterial({ color: '#08111e', roughness: 0.75 })
+        );
+        elasticBand.position.set(BOOK_W - 0.34, 0, 0);
+        frontCoverPivot.add(elasticBand);
+
+        const ribbonMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.11, 0.55, 0.015),
+          new THREE.MeshStandardMaterial({ color: '#d4af37', roughness: 0.4, metalness: 0.25 })
+        );
+        ribbonMesh.position.set(BOOK_W * 0.62, -BOOK_H / 2 - 0.18, 0.02);
+        ribbonMesh.rotation.z = 0.08;
+        backCoverPivot.add(ribbonMesh);
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            frontBoardMat.map = buildFrontCoverTexture();
+            frontBoardMat.needsUpdate = true;
+            spineMat.map = buildSpineTexture();
+            spineMat.needsUpdate = true;
+          });
+        }
+
+        // =====================================================================
+        // 5. NAVEGACIÓN POR SECTORES Y LAS 66 PÁGINAS
+        // =====================================================================
+        let currentPage = 0;
+        let openProgress = 0;
+        let targetOpenProgress = 0;
+
+        let camSph = { radius: 9.0, theta: 0.32, phi: 1.38 };
+        let targetSph = { ...camSph };
+        let pan = new THREE.Vector3(0, 0.1, 0);
+        let targetPan = new THREE.Vector3(0, 0.1, 0);
+
+        function fitRadius(base, isOpen) {
+          const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+          if (aspect >= 1) return base;
+          return base * Math.max(1, (isOpen ? 1.25 : 0.85) / aspect);
+        }
+
+        function updatePages(p) {
+          if (p <= 0) {
+            rightTopMat.map = getPageTexture(1);
+            rightTopMat.needsUpdate = true;
+            leftBlock.visible = false;
+            rightBlock.scale.z = 1;
+            rightBlock.position.z = BOARD_T / 2 + TOTAL_BLOCK_T / 2;
+            return;
+          }
+          const leftP = p === 1 ? 0 : (p % 2 === 0 ? p : p - 1);
+          const rightP = p === 1 ? 1 : (p % 2 === 0 ? (p + 1 <= 66 ? p + 1 : 0) : p);
+          const ratio = Math.max(0.05, Math.min(0.95, p / 66));
+          const rThick = Math.max(0.02, TOTAL_BLOCK_T * (1 - ratio));
+          const lThick = Math.max(0.02, TOTAL_BLOCK_T * ratio);
+
+          rightBlock.scale.z = rThick / TOTAL_BLOCK_T;
+          rightBlock.position.z = BOARD_T / 2 + rThick / 2;
+          rightTopMat.map = rightP > 0 ? getPageTexture(rightP) : getEndpaperTexture();
+          rightTopMat.needsUpdate = true;
+
+          leftBlock.visible = leftP > 0;
+          leftBlock.scale.z = lThick / 0.02;
+          leftBlock.position.z = -BOARD_T / 2 - lThick / 2;
+          leftTopMat.map = leftP > 0 ? getPageTexture(leftP) : getEndpaperTexture();
+          leftTopMat.needsUpdate = true;
+        }
+
+        const subtitleEl = document.getElementById('status-subtitle');
+        const pageLabelEl = document.getElementById('page-label');
+        const sliderEl = document.getElementById('page-slider');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const sectorBtns = document.querySelectorAll('.sector-btn');
+
+        function highlightBtn(sec) {
+          sectorBtns.forEach(b => b.classList.toggle('active', b.dataset.sector === sec));
+        }
+
+        function selectSector(sec) {
+          highlightBtn(sec);
+          if (sec === 'cover') {
+            currentPage = 0;
+            targetOpenProgress = 0;
+            targetSph = { radius: fitRadius(8.8, false), theta: 0.32, phi: 1.38 };
+            targetPan.set(0, 0.1, 0);
+            subtitleEl.textContent = 'Vista: Tapa Principal · Logo Celebración Cristiana';
+          } else if (sec === 'spine') {
+            currentPage = 0;
+            targetOpenProgress = 0;
+            targetSph = { radius: fitRadius(8.2, false), theta: -1.18, phi: 1.44 };
+            targetPan.set(-0.3, 0.1, 0);
+            subtitleEl.textContent = 'Vista: Lomo Impreso y Cartón Duro';
+          } else if (sec === 'back') {
+            currentPage = 0;
+            targetOpenProgress = 0;
+            targetSph = { radius: fitRadius(8.8, false), theta: Math.PI - 0.32, phi: 1.38 };
+            targetPan.set(0, 0.1, 0);
+            subtitleEl.textContent = 'Vista: Contratapa · «Un Faro de Dios»';
+          } else if (sec === 'titlepage') {
+            goToPage(1, 'titlepage');
+            return;
+          } else if (sec === 'bless') {
+            goToPage(2, 'bless');
+            return;
+          } else if (sec === 'weekly') {
+            goToPage(4, 'weekly');
+            return;
+          }
+          updatePages(currentPage);
+          syncBar();
+        }
+
+        function goToPage(num, forcedSec) {
+          const p = Math.max(0, Math.min(66, num));
+          currentPage = p;
+          if (p === 0) {
+            selectSector('cover');
+            return;
+          }
+          const wasClosed = targetOpenProgress < 0.5;
+          targetOpenProgress = 1;
+          if (wasClosed) {
+            targetSph = { radius: fitRadius(9.2, true), theta: 0.0, phi: 1.25 };
+            targetPan.set(-BOOK_W * 0.5, 0.1, 0);
+          }
+          const info = PAGES_DATA[p];
+          const sec = forcedSec || (p === 1 ? 'titlepage' : (info.type === 'bless' ? 'bless' : 'weekly'));
+          highlightBtn(sec);
+          subtitleEl.textContent = `Interior Pág. ${pad2(p)} · ${info.label}`;
+          updatePages(p);
+          syncBar();
+        }
+
+        function syncBar() {
+          sliderEl.value = currentPage;
+          pageLabelEl.textContent = currentPage === 0 ? 'Tapa (0/66)' : `Pág. ${pad2(currentPage)}/66`;
+          btnPrev.disabled = currentPage <= 0;
+          btnNext.disabled = currentPage >= 66;
+        }
+
+        sectorBtns.forEach(b => b.addEventListener('click', () => selectSector(b.dataset.sector)));
+        btnPrev.addEventListener('click', () => goToPage(currentPage === 1 ? 0 : Math.max(1, currentPage - 2)));
+        btnNext.addEventListener('click', () => goToPage(currentPage === 0 ? 1 : (currentPage === 1 ? 2 : Math.min(66, currentPage + 2))));
+        sliderEl.addEventListener('input', e => goToPage(parseInt(e.target.value, 10)));
+
+        // =====================================================================
+        // 6. GESTOS DE ROTACIÓN 360° Y ZOOM
+        // =====================================================================
+        let dragging = false;
+        let prev = { x: 0, y: 0 };
+        let pinch = 0;
+
+        container.addEventListener('pointerdown', e => {
+          dragging = true;
+          prev = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          targetSph.theta -= (e.clientX - prev.x) * 0.007;
+          targetSph.phi = Math.max(0.28, Math.min(Math.PI - 0.25, targetSph.phi - (e.clientY - prev.y) * 0.007));
+          prev = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointerup', () => { dragging = false; });
+
+        container.addEventListener('wheel', e => {
+          e.preventDefault();
+          targetSph.radius = Math.max(4.5, Math.min(18.0, targetSph.radius + e.deltaY * 0.006));
+        }, { passive: false });
+
+        container.addEventListener('touchstart', e => {
+          if (e.touches.length === 2) {
+            pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          }
+        }, { passive: true });
+
+        container.addEventListener('touchmove', e => {
+          if (e.touches.length === 2) {
+            const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            targetSph.radius = Math.max(4.5, Math.min(18.0, targetSph.radius - (d - pinch) * 0.018));
+            pinch = d;
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        camSph.radius = targetSph.radius = fitRadius(8.8, false);
+        syncBar();
+
+        // =====================================================================
+        // 7. BUCLE DE RENDERIZADO
+        // =====================================================================
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const dt = Math.min(clock.getDelta(), 0.05);
+          const t = clock.getElapsedTime();
+
+          openProgress += (targetOpenProgress - openProgress) * Math.min(1, dt * 8);
+          frontCoverPivot.rotation.y = -openProgress * Math.PI * 0.96;
+          backCoverPivot.rotation.y = -openProgress * Math.PI * 0.04;
+          spinePivot.rotation.y = 0;
+
+          bookRoot.position.y = Math.sin(t * 1.4) * 0.035 * (1 - openProgress);
+          elasticBand.visible = openProgress < 0.08;
+
+          camSph.radius += (targetSph.radius - camSph.radius) * Math.min(1, dt * 8);
+          camSph.theta += (targetSph.theta - camSph.theta) * Math.min(1, dt * 8);
+          camSph.phi += (targetSph.phi - camSph.phi) * Math.min(1, dt * 8);
+          pan.lerp(targetPan, Math.min(1, dt * 8));
+
+          const sp = Math.sin(camSph.phi);
+          camera.position.set(
+            pan.x + camSph.radius * sp * Math.sin(camSph.theta),
+            pan.y + camSph.radius * Math.cos(camSph.phi),
+            pan.z + camSph.radius * sp * Math.cos(camSph.theta)
+          );
+          camera.lookAt(pan);
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      }
+    })();
+  </script>
+</body>
+</html>
