@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Agenda de Líderes 2027 · Modelo 3D</title>
-  <meta name="description" content="Celebración Cristiana — Visualización 3D interactiva de la Agenda de Líderes 2027 en tapa de cartón duro azul oscuro." />
+  <meta name="description" content="Celebración Cristiana — Visualización 3D interactiva de la Agenda de Líderes 2027 en tapa de cartón duro azul oscuro con las 66 páginas fieles al diseño original." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Agenda de Líderes 2027 · Un Faro de Dios (Modelo 3D)" />
   <meta property="og:description" content="Explorá en 3D la edición en tapa dura azul oscuro de Celebración Cristiana: tapa, lomo, contratapa y las 66 páginas interiores." />
@@ -12,7 +12,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@200;500;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@200;500;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
 
   <style>
     * {
@@ -285,7 +285,7 @@
         statusMsg.style.display = 'none';
 
         // =====================================================================
-        // 1. UTILIDADES Y ESTRUCTURA DE LAS 66 PÁGINAS DE LA AGENDA 2027
+        // 1. UTILIDADES Y ESTRUCTURA EXACTA DE LAS 66 PÁGINAS DEL PDF
         // =====================================================================
         function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -322,7 +322,7 @@
           return cy + lineH;
         }
 
-        const PAGES_DATA = [null, { num: 1, type: 'title', label: 'Portadilla · Instrucciones 2027' }];
+        const PAGES_DATA = [null, { num: 1, type: 'title', label: 'Portadilla · Cómo usar tu agenda' }];
         const MONTHS = [
           { name: 'Enero 2027', bless: 2, weeks: [
             { w: 1, range: '01/01 al 03/01', custom: [['Viernes','01/01'],['Sábado','02/01']], sat: '02/01', sun: '03/01' },
@@ -434,7 +434,7 @@
               days: info.days,
               sat: info.sat,
               sun: info.sun,
-              label: `Semana ${pad2(wk.w)} (${wk.range})`
+              label: `Agenda Semanal / ${pad2(wk.w)} (${wk.range})`
             };
           });
         });
@@ -644,7 +644,7 @@
         }
 
         // =====================================================================
-        // 3. GENERADOR DE LAS 66 PÁGINAS INTERIORES
+        // 3. GENERADOR DE LAS 66 PÁGINAS INTERIORES FIELES AL PDF ORIGINAL
         // =====================================================================
         const pageCache = new Map();
         let endpaperTex = null;
@@ -664,188 +664,419 @@
           if (pageNum < 1 || pageNum > 66) return getEndpaperTexture();
           if (pageCache.has(pageNum)) return pageCache.get(pageNum);
 
-          const w = 850, h = 1220;
+          const w = 1050, h = 1485;
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           const ctx = c.getContext('2d');
 
-          ctx.fillStyle = '#fcfaf4';
+          // Papel editorial marfil claro
+          ctx.fillStyle = '#fcfaf5';
           ctx.fillRect(0, 0, w, h);
 
+          // Sombra sutil del pliegue central del libro
           const isOdd = pageNum % 2 === 1;
           const g = isOdd
-            ? ctx.createLinearGradient(0, 0, 48, 0)
-            : ctx.createLinearGradient(w - 48, 0, w, 0);
-          g.addColorStop(0, isOdd ? 'rgba(15,23,42,0.14)' : 'rgba(15,23,42,0)');
-          g.addColorStop(1, isOdd ? 'rgba(15,23,42,0)' : 'rgba(15,23,42,0.14)');
+            ? ctx.createLinearGradient(0, 0, 56, 0)
+            : ctx.createLinearGradient(w - 56, 0, w, 0);
+          g.addColorStop(0, isOdd ? 'rgba(15,23,42,0.13)' : 'rgba(15,23,42,0)');
+          g.addColorStop(1, isOdd ? 'rgba(15,23,42,0)' : 'rgba(15,23,42,0.13)');
           ctx.fillStyle = g;
-          ctx.fillRect(isOdd ? 0 : w - 48, 0, 48, h);
+          ctx.fillRect(isOdd ? 0 : w - 56, 0, 56, h);
 
-          const mx = 56, cw = w - mx * 2;
+          const mx = 66;
+          const cw = w - mx * 2;
           const data = PAGES_DATA[pageNum];
 
-          ctx.fillStyle = '#64748b';
-          ctx.font = '600 13px "Inter", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText('CELEBRACIÓN CRISTIANA / HERNANDARIAS', mx, 48);
-
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.beginPath(); ctx.moveTo(mx, 60); ctx.lineTo(w - mx, 60); ctx.stroke();
-
           if (data.type === 'title') {
-            ctx.fillStyle = '#112238';
-            ctx.font = '700 48px "Oswald", sans-serif';
-            ctx.fillText('Agenda de líderes', mx, 145);
+            // ================= PÁGINA 01 (EXACTA AL PDF) =================
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 15px "Inter", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('CELEBRACIÓN CRISTIANA / HERNANDARIAS', mx, 64);
 
-            ctx.fillStyle = '#C82333';
-            ctx.font = '700 62px "Oswald", sans-serif';
-            ctx.fillText('2027', mx, 210);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(mx, 80);
+            ctx.lineTo(w - mx, 80);
+            ctx.stroke();
 
-            ctx.fillStyle = '#2874A6';
-            ctx.font = 'italic 600 24px "Playfair Display", Georgia, serif';
-            ctx.fillText('Un Faro de Dios', mx, 250);
+            // Título principal
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 62px "Inter", sans-serif';
+            ctx.fillText('Agenda de líderes', mx, 210);
 
-            ctx.fillStyle = '#f1f5f9';
-            ctx.strokeStyle = '#94a3b8';
-            roundRect(ctx, mx, 295, cw, 148, 10);
-            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1e3a5f';
+            ctx.font = '700 76px "Oswald", sans-serif';
+            ctx.fillText('2027', mx, 296);
 
             ctx.fillStyle = '#334155';
-            ctx.font = '700 15px "Inter", sans-serif';
-            ctx.fillText('Nombre', mx + 20, 328);
-            ctx.beginPath(); ctx.moveTo(mx + 20, 358); ctx.lineTo(w - mx - 20, 358); ctx.stroke();
-            ctx.fillText('Grupo de Conexión', mx + 20, 394);
-            ctx.beginPath(); ctx.moveTo(mx + 20, 424); ctx.lineTo(w - mx - 20, 424); ctx.stroke();
+            ctx.font = 'italic 500 28px "Playfair Display", Georgia, serif';
+            ctx.fillText('Un Faro de Dios', mx, 348);
 
-            let y = 505;
-            ctx.fillStyle = '#112238';
-            ctx.font = '700 24px "Oswald", sans-serif';
+            // Campos Nombre y Grupo de Conexión
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.6;
+            roundRect(ctx, mx, 405, cw, 195, 10);
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '600 18px "Inter", sans-serif';
+            ctx.fillText('Nombre', mx + 26, 448);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(mx + 26, 488);
+            ctx.lineTo(w - mx - 26, 488);
+            ctx.stroke();
+
+            ctx.fillText('Grupo de Conexión', mx + 26, 536);
+            ctx.beginPath();
+            ctx.moveTo(mx + 26, 576);
+            ctx.lineTo(w - mx - 26, 576);
+            ctx.stroke();
+
+            // Cómo usar tu agenda
+            let y = 685;
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 26px "Inter", sans-serif';
             ctx.fillText('Cómo usar tu agenda', mx, y);
-            y += 38;
 
-            const rules = [
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(mx, y + 16);
+            ctx.lineTo(w - mx, y + 16);
+            ctx.stroke();
+
+            y += 56;
+            const instructions = [
               'Empezá cada mes con la hoja BLESS y elegí un paso concreto.',
               'De lunes a sábado, anotá tu lectura bíblica, lo que aprendiste y cómo querés responder en oración o con una acción.',
               'Registrá lo compartido en tu Grupo de Conexión y las prédicas de sábado y domingo. Anotá un próximo paso cuando corresponda.',
               'Cada semana aparece una vez. Si abarca dos meses, queda junto a la apertura del mes en el que termina dentro de 2027.'
             ];
+
             ctx.fillStyle = '#1e293b';
-            ctx.font = '400 17px "Inter", sans-serif';
-            rules.forEach((r, idx) => {
-              y = drawWrapped(ctx, `${idx + 1}. ${r}`, mx, y, cw, 24) + 14;
+            ctx.font = '400 21px "Inter", sans-serif';
+            instructions.forEach(txt => {
+              ctx.fillStyle = '#1e3a5f';
+              ctx.beginPath();
+              ctx.arc(mx + 8, y - 7, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = '#1e293b';
+              y = drawWrapped(ctx, txt, mx + 26, y, cw - 28, 30) + 22;
             });
 
           } else if (data.type === 'bless') {
-            ctx.fillStyle = '#2874A6';
-            ctx.font = '700 14px "Inter", sans-serif';
-            ctx.fillText('BLESS / APERTURA MENSUAL', mx, 96);
+            // ============ APERTURA MENSUAL BLESS (EXACTA AL PDF) ============
+            ctx.fillStyle = '#334155';
+            ctx.font = '700 15px "Inter", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('BLESS / APERTURA MENSUAL', mx, 64);
 
-            ctx.fillStyle = '#112238';
-            ctx.font = '700 42px "Oswald", sans-serif';
-            ctx.fillText(data.month, mx, 142);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 46px "Inter", sans-serif';
+            ctx.fillText(data.month, mx, 118);
 
-            const items = [
-              ['B', 'Empezá con oración', '¿Por quién voy a orar y qué voy a pedirle a Dios?', '#112238'],
-              ['L', 'Escuchá', '¿A quién quiero escuchar con atención? ¿Qué aprendí al hacerlo?', '#1d4ed8'],
-              ['E', 'Compartí una comida', '¿Con quién voy a compartir una comida, un café o una merienda?', '#0f766e'],
-              ['S', 'Serví', '¿Qué necesidad concreta puedo atender y cómo lo voy a hacer?', '#b45309'],
-              ['S', 'Compartí tu historia', '¿Con quién puedo compartir lo que Jesús ha hecho en mi vida?', '#be123c']
+            ctx.fillStyle = '#475569';
+            ctx.font = '400 19px "Inter", sans-serif';
+            ctx.fillText('Cinco prácticas para amar a tu prójimo y compartir tu fe.', mx, 152);
+
+            // Cuadro superior: Personas a quienes quiero acompañar este mes
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, mx, 174, cw, 112, 8);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '600 17px "Inter", sans-serif';
+            ctx.fillText('Personas a quienes quiero acompañar este mes', mx + 18, 204);
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(mx + 18, 240); ctx.lineTo(w - mx - 18, 240);
+            ctx.moveTo(mx + 18, 272); ctx.lineTo(w - mx - 18, 272);
+            ctx.stroke();
+
+            // Las 5 prácticas B - L - E - S - S fieles al PDF
+            const practices = [
+              ['B', 'Empezá con oración', '¿Por quién voy a orar y qué voy a pedirle a Dios?'],
+              ['L', 'Escuchá', '¿A quién quiero escuchar con atención? ¿Qué aprendí al hacerlo?'],
+              ['E', 'Compartí una comida', '¿Con quién voy a compartir una comida, un café o una merienda?'],
+              ['S', 'Serví', '¿Qué necesidad concreta puedo atender y cómo lo voy a hacer?'],
+              ['S', 'Compartí tu historia', '¿Con quién puedo compartir lo que Jesús ha hecho en mi vida?']
             ];
-            let cy = 175;
-            items.forEach(([lettr, title, prompt, col]) => {
+
+            let cy = 302;
+            const boxH = 166;
+            practices.forEach(([letter, title, prompt]) => {
               ctx.fillStyle = '#ffffff';
-              ctx.strokeStyle = '#cbd5e1';
-              roundRect(ctx, mx, cy, cw, 156, 8);
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 1.4;
+              roundRect(ctx, mx, cy, cw, boxH, 8);
               ctx.fill(); ctx.stroke();
 
-              ctx.fillStyle = col;
-              roundRect(ctx, mx + 10, cy + 10, 48, 136, 6);
+              // Columna izquierda con letra B L E S S sobria
+              ctx.fillStyle = '#112238';
+              roundRect(ctx, mx + 12, cy + 12, 56, boxH - 24, 6);
               ctx.fill();
 
               ctx.fillStyle = '#ffffff';
-              ctx.font = '700 32px "Oswald", sans-serif';
+              ctx.font = '700 36px "Oswald", sans-serif';
               ctx.textAlign = 'center';
-              ctx.fillText(lettr, mx + 34, cy + 88);
+              ctx.fillText(letter, mx + 40, cy + 94);
               ctx.textAlign = 'left';
 
+              const tx = mx + 84;
               ctx.fillStyle = '#0f172a';
-              ctx.font = '700 17px "Inter", sans-serif';
-              ctx.fillText(title, mx + 72, cy + 34);
+              ctx.font = '700 19px "Inter", sans-serif';
+              ctx.fillText(title, tx, cy + 38);
 
               ctx.fillStyle = '#475569';
-              ctx.font = '400 13.5px "Inter", sans-serif';
-              ctx.fillText(prompt, mx + 72, cy + 56);
+              ctx.font = '400 16px "Inter", sans-serif';
+              ctx.fillText(prompt, tx, cy + 64);
 
-              ctx.strokeStyle = '#e2e8f0';
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 1.2;
               ctx.beginPath();
-              ctx.moveTo(mx + 72, cy + 92); ctx.lineTo(w - mx - 16, cy + 92);
-              ctx.moveTo(mx + 72, cy + 130); ctx.lineTo(w - mx - 16, cy + 130);
+              ctx.moveTo(tx, cy + 104); ctx.lineTo(w - mx - 18, cy + 104);
+              ctx.moveTo(tx, cy + 144); ctx.lineTo(w - mx - 18, cy + 144);
               ctx.stroke();
-              cy += 170;
+
+              cy += boxH + 13;
             });
 
+            // Cuadro inferior: Testimonio o próximo paso + atribución
+            const remH = (h - 86) - cy;
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, mx, cy, cw, remH, 8);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '600 17px "Inter", sans-serif';
+            ctx.fillText('Testimonio o próximo paso', mx + 18, cy + 30);
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(mx + 18, cy + 66); ctx.lineTo(w - mx - 18, cy + 66);
+            ctx.moveTo(mx + 18, cy + 100); ctx.lineTo(w - mx - 18, cy + 100);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'italic 400 14px "Inter", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('Prácticas de BLESS, de Dave y Jon Ferguson.', w - mx - 18, cy + remH - 12);
+            ctx.textAlign = 'left';
+
           } else if (data.type === 'week') {
-            ctx.fillStyle = '#2874A6';
-            ctx.font = '700 14px "Inter", sans-serif';
-            ctx.fillText(`AGENDA SEMANAL / ${data.weekNum}`, mx, 94);
+            // ============ AGENDA SEMANAL 01..53 (EXACTA AL PDF) ============
+            ctx.fillStyle = '#334155';
+            ctx.font = '700 15px "Inter", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`AGENDA SEMANAL / ${data.weekNum}`, mx, 62);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 38px "Inter", sans-serif';
+            ctx.fillText(data.range, mx, 106);
+
+            // Etiquetas superiores derechas: Devocionales | Grupo de Conexión | Prédicas
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 14px "Inter", sans-serif';
+            ctx.fillText('Devocionales   ·   Grupo de Conexión   ·   Prédicas', w - mx, 102);
+            ctx.textAlign = 'left';
+
+            // Encabezado de tabla de Devocionales diarios con las 3 columnas exactas
+            let y = 128;
+            const col0 = 165; // Día y fecha
+            const col1 = 235; // Lectura bíblica
+            const col2 = 250; // Reflexión
+            // col3 = resto (~268): Oración o aplicación
 
             ctx.fillStyle = '#112238';
-            ctx.font = '700 32px "Oswald", sans-serif';
-            ctx.fillText(data.range, mx, 130);
+            roundRect(ctx, mx, y, cw, 38, 6);
+            ctx.fill();
 
-            let y = 152;
-            const rowH = data.days.length <= 2 ? 130 : 108;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 14px "Inter", sans-serif';
+            ctx.fillText('Devocionales diarios', mx + 12, y + 24);
+            ctx.fillText('Lectura bíblica', mx + col0 + 12, y + 24);
+            ctx.fillText('Reflexión', mx + col0 + col1 + 12, y + 24);
+            ctx.fillText('Oración o aplicación', mx + col0 + col1 + col2 + 12, y + 24);
+
+            y += 42;
+            const numDays = data.days.length;
+            // En semana 01 (2 días: Viernes y Sábado) o semana 53 (5 días), ajustamos altura proporcionada
+            const rowH = numDays <= 2 ? 165 : (numDays === 5 ? 142 : 132);
+
             data.days.forEach(([dayName, dateStr]) => {
               ctx.fillStyle = '#ffffff';
-              ctx.strokeStyle = '#cbd5e1';
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 1.3;
               roundRect(ctx, mx, y, cw, rowH - 6, 6);
               ctx.fill(); ctx.stroke();
 
+              // Columna de día y fecha
               ctx.fillStyle = '#f1f5f9';
-              ctx.fillRect(mx + 2, y + 2, 136, rowH - 10);
+              ctx.fillRect(mx + 1.5, y + 1.5, col0 - 2, rowH - 9);
 
-              ctx.fillStyle = '#112238';
-              ctx.font = '700 15px "Inter", sans-serif';
-              ctx.fillText(dayName, mx + 12, y + 28);
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '700 17px "Inter", sans-serif';
+              ctx.fillText(dayName, mx + 14, y + 32);
 
-              ctx.fillStyle = '#2874A6';
-              ctx.font = '700 15px "Oswald", sans-serif';
-              ctx.fillText(dateStr, mx + 12, y + 50);
+              ctx.fillStyle = '#1e3a5f';
+              ctx.font = '700 18px "Oswald", sans-serif';
+              ctx.fillText(dateStr, mx + 14, y + 58);
 
+              // Divisiones verticales de las 3 columnas exactas del PDF
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 1.2;
+              [col0, col0 + col1, col0 + col1 + col2].forEach(dx => {
+                ctx.beginPath();
+                ctx.moveTo(mx + dx, y + 3);
+                ctx.lineTo(mx + dx, y + rowH - 9);
+                ctx.stroke();
+              });
+
+              // Renglones internos suaves para escribir
               ctx.strokeStyle = '#e2e8f0';
-              ctx.beginPath();
-              ctx.moveTo(mx + 148, y + (rowH - 6) * 0.5);
-              ctx.lineTo(w - mx - 10, y + (rowH - 6) * 0.5);
-              ctx.stroke();
+              ctx.lineWidth = 1;
+              for (let r = 1; r <= 2; r++) {
+                const ly = y + (rowH - 6) * (r / 3);
+                ctx.beginPath();
+                ctx.moveTo(mx + col0 + 8, ly);
+                ctx.lineTo(w - mx - 10, ly);
+                ctx.stroke();
+              }
 
               y += rowH;
             });
 
-            const remH = (h - 70) - y;
-            ctx.fillStyle = '#f8fafc';
-            ctx.strokeStyle = '#94a3b8';
-            roundRect(ctx, mx, y + 4, cw, remH - 4, 8);
-            ctx.fill(); ctx.stroke();
+            // Sección inferior exacta del PDF: Grupo de Conexión + Prédica del sábado + Prédica del domingo
+            y += 6;
+            const bottomH = (h - 86) - y;
 
-            ctx.fillStyle = '#112238';
-            ctx.font = '700 15px "Inter", sans-serif';
-            ctx.fillText(
-              data.sat ? `Grupo de Conexión · Prédicas (${data.sat} y ${data.sun})` : 'Grupo de Conexión · Cierre 2027',
-              mx + 14, y + 30
-            );
+            if (data.sat && data.sun) {
+              const leftW = Math.round(cw * 0.45);
+              const gap = 14;
+              const rightW = cw - leftW - gap;
+
+              // Bloque izquierdo: Grupo de Conexión
+              ctx.fillStyle = '#f8fafc';
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 1.4;
+              roundRect(ctx, mx, y, leftW, bottomH, 8);
+              ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '700 18px "Inter", sans-serif';
+              ctx.fillText('Grupo de Conexión', mx + 16, y + 30);
+
+              ctx.fillStyle = '#475569';
+              ctx.font = '600 14px "Inter", sans-serif';
+              ctx.fillText('Fecha y grupo', mx + 16, y + 58);
+
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.beginPath();
+              ctx.moveTo(mx + 16, y + 86);
+              ctx.lineTo(mx + leftW - 16, y + 86);
+              ctx.stroke();
+
+              ctx.fillText('Lo que compartimos y próximo paso', mx + 16, y + 114);
+
+              for (let ly = y + 144; ly < y + bottomH - 12; ly += 32) {
+                ctx.beginPath();
+                ctx.moveTo(mx + 16, ly);
+                ctx.lineTo(mx + leftW - 16, ly);
+                ctx.stroke();
+              }
+
+              // Bloques derechos: Prédica del sábado y Prédica del domingo
+              const rx = mx + leftW + gap;
+              const halfH = (bottomH - 12) / 2;
+
+              [
+                { title: 'Prédica del sábado', date: data.sat, top: y },
+                { title: 'Prédica del domingo', date: data.sun, top: y + halfH + 12 }
+              ].forEach(s => {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.4;
+                roundRect(ctx, rx, s.top, rightW, halfH, 8);
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '700 17px "Inter", sans-serif';
+                ctx.fillText(s.title, rx + 16, s.top + 28);
+
+                ctx.fillStyle = '#1e3a5f';
+                ctx.font = '700 17px "Oswald", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(s.date, rx + rightW - 16, s.top + 28);
+                ctx.textAlign = 'left';
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '400 14px "Inter", sans-serif';
+                ctx.fillText('Tema, texto bíblico y aplicación', rx + 16, s.top + 52);
+
+                ctx.strokeStyle = '#cbd5e1';
+                for (let ly = s.top + 80; ly < s.top + halfH - 10; ly += 30) {
+                  ctx.beginPath();
+                  ctx.moveTo(rx + 16, ly);
+                  ctx.lineTo(rx + rightW - 16, ly);
+                  ctx.stroke();
+                }
+              });
+            } else {
+              // Semana 53 (27/12 al 31/12): únicamente Grupo de Conexión como en pág. 66 del PDF
+              ctx.fillStyle = '#f8fafc';
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 1.4;
+              roundRect(ctx, mx, y, cw, bottomH, 8);
+              ctx.fill(); ctx.stroke();
+
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '700 18px "Inter", sans-serif';
+              ctx.fillText('Grupo de Conexión', mx + 18, y + 32);
+
+              ctx.fillStyle = '#475569';
+              ctx.font = '600 14.5px "Inter", sans-serif';
+              ctx.fillText('Fecha y grupo', mx + 18, y + 62);
+              ctx.fillText('Lo que compartimos y próximo paso', mx + 18, y + 114);
+
+              ctx.strokeStyle = '#cbd5e1';
+              [88, 144, 178, 212].forEach(off => {
+                if (y + off < y + bottomH - 12) {
+                  ctx.beginPath();
+                  ctx.moveTo(mx + 18, y + off);
+                  ctx.lineTo(w - mx - 18, y + off);
+                  ctx.stroke();
+                }
+              });
+            }
           }
 
+          // Pie de página idéntico al PDF en todas las hojas
           ctx.strokeStyle = '#cbd5e1';
-          ctx.beginPath(); ctx.moveTo(mx, h - 56); ctx.lineTo(w - mx, h - 56); ctx.stroke();
-          ctx.fillStyle = '#64748b';
-          ctx.font = '600 12px "Inter", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText('CELEBRACIÓN CRISTIANA / HERNANDARIAS', mx, h - 32);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(mx, h - 66);
+          ctx.lineTo(w - mx, h - 66);
+          ctx.stroke();
 
-          ctx.fillStyle = '#112238';
-          ctx.font = '700 16px "Oswald", sans-serif';
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 14px "Inter", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('CELEBRACIÓN CRISTIANA / HERNANDARIAS', mx, h - 38);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 19px "Oswald", sans-serif';
           ctx.textAlign = 'right';
-          ctx.fillText(pad2(pageNum), w - mx, h - 30);
+          ctx.fillText(pad2(pageNum), w - mx, h - 36);
 
           const tex = new THREE.CanvasTexture(c);
           pageCache.set(pageNum, tex);
@@ -889,9 +1120,9 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         container.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xe0f2fe, 0.92));
+        scene.add(new THREE.AmbientLight(0xe0f2fe, 0.94));
 
-        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.12);
         keyLight.position.set(5, 8, 7);
         scene.add(keyLight);
 
@@ -966,7 +1197,7 @@
         frontCoverPivot.add(frontBoardMesh);
 
         // Bloques de hojas derecho e izquierdo
-        const rightTopMat = new THREE.MeshStandardMaterial({ map: getPageTexture(1), roughness: 0.78 });
+        const rightTopMat = new THREE.MeshStandardMaterial({ map: getPageTexture(1), roughness: 0.82 });
         const rightBlock = new THREE.Mesh(
           new THREE.BoxGeometry(PAGE_W, PAGE_H, TOTAL_BLOCK_T),
           [paperEdgeMat, paperEdgeMat, paperEdgeMat, paperEdgeMat, rightTopMat, paperEdgeMat]
@@ -974,7 +1205,7 @@
         rightBlock.position.set(0.04 + PAGE_W / 2, 0, BOARD_T / 2 + TOTAL_BLOCK_T / 2);
         backCoverPivot.add(rightBlock);
 
-        const leftTopMat = new THREE.MeshStandardMaterial({ map: getEndpaperTexture(), roughness: 0.78 });
+        const leftTopMat = new THREE.MeshStandardMaterial({ map: getEndpaperTexture(), roughness: 0.82 });
         const leftBlock = new THREE.Mesh(
           new THREE.BoxGeometry(PAGE_W, PAGE_H, 0.02),
           [paperEdgeMat, paperEdgeMat, paperEdgeMat, paperEdgeMat, paperEdgeMat, leftTopMat]
@@ -1005,6 +1236,8 @@
             frontBoardMat.needsUpdate = true;
             spineMat.map = buildSpineTexture();
             spineMat.needsUpdate = true;
+            pageCache.clear();
+            updatePages(currentPage);
           });
         }
 
@@ -1108,7 +1341,7 @@
           const wasClosed = targetOpenProgress < 0.5;
           targetOpenProgress = 1;
           if (wasClosed) {
-            targetSph = { radius: fitRadius(9.2, true), theta: 0.0, phi: 1.25 };
+            targetSph = { radius: fitRadius(9.0, true), theta: 0.0, phi: 1.32 };
             targetPan.set(-BOOK_W * 0.5, 0.1, 0);
           }
           const info = PAGES_DATA[p];
@@ -1132,7 +1365,7 @@
         sliderEl.addEventListener('input', e => goToPage(parseInt(e.target.value, 10)));
 
         // =====================================================================
-        // 6. GESTOS DE ROTACIÓN 360° Y ZOOM
+        // 6. GESTOS DE ROTACIÓN 360° Y ZOOM CERCANO PARA LEER CADA HOJA
         // =====================================================================
         let dragging = false;
         let prev = { x: 0, y: 0 };
@@ -1154,7 +1387,7 @@
 
         container.addEventListener('wheel', e => {
           e.preventDefault();
-          targetSph.radius = Math.max(4.5, Math.min(18.0, targetSph.radius + e.deltaY * 0.006));
+          targetSph.radius = Math.max(3.2, Math.min(18.0, targetSph.radius + e.deltaY * 0.006));
         }, { passive: false });
 
         container.addEventListener('touchstart', e => {
@@ -1166,7 +1399,7 @@
         container.addEventListener('touchmove', e => {
           if (e.touches.length === 2) {
             const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-            targetSph.radius = Math.max(4.5, Math.min(18.0, targetSph.radius - (d - pinch) * 0.018));
+            targetSph.radius = Math.max(3.2, Math.min(18.0, targetSph.radius - (d - pinch) * 0.018));
             pinch = d;
           }
         }, { passive: true });
